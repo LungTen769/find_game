@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大腦體操 - 找不同遊戲(挑戰升級版)</title>
+    <style>
+        /* 吉卜力溫馨風格色調 */
+        :root {
+            --primary-green: #6A9955;
+            --hover-green: #568046;
+            --bg-cream: #FDFCF5;
+            --card-white: #FFFFFF;
+            --text-brown: #5D4037;
+            --text-light-brown: #8D6E63;
+            --shadow: 0 6px 15px rgba(106, 153, 85, 0.15);
+            --wrong-red: #E07A5F;
+            --time-blue: #4A90E2;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Heiti TC', 'Noto Sans TC', '微軟正黑體', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-brown);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAIklEQVQIW2NkQAKrVq36z8gAFWNhYfGfEZUAVfDnzx8GBgYAt44f+U4kPPUAAAAASUVORK5CYII=');
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: var(--primary-green);
+            margin-bottom: 5px;
+            font-size: 1.8em;
+        }
+
+        p {
+            color: var(--text-light-brown);
+            margin-top: 0;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background: #FBF9F1;
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: 2px solid #D7CCC8;
+            box-sizing: border-box;
+        }
+
+        /* 遊戲網格設計 */
+        .game-board {
+            display: grid;
+            gap: 12px; /* 大幅增加間距，讓畫面呼吸，降低視覺壓迫 */
+            max-width: 400px;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: gap 0.3s;
+        }
+
+        /* 項目按鈕設計 */
+        .item-card {
+            background-color: var(--card-white);
+            border: 3px solid #EAE0C8; /* 加粗邊框，視覺更清晰 */
+            border-radius: 12px; /* 恢復圓潤感 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: transform 0.1s, border-color 0.3s, background-color 0.3s;
+            user-select: none;
+            overflow: hidden; /* 防止放大後的圖形超出框線 */
+            line-height: 1; /* 移除預設行高，讓圖形空間最大化 */
+        }
+
+        .item-card:active {
+            transform: scale(0.92);
+        }
+
+        .item-card.wrong {
+            border-color: var(--wrong-red);
+            background-color: #FDEDEC;
+            animation: shake 0.4s;
+        }
+
+        .item-card.correct {
+            border-color: var(--primary-green);
+            background-color: #E8F5E9;
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-4px); }
+            100% { transform: translateX(0); }
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 0 #4A6E3B;
+            text-align: center;
+            display: none;
+        }
+
+        .btn:hover {
+            background-color: var(--hover-green);
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #4A6E3B;
+        }
+
+        #win-message {
+            display: none;
+            margin-top: 10px;
+            padding: 20px;
+            background-color: #FFF8E1;
+            border: 2px dashed #E6D7B2;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-sizing: border-box;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #win-message h3 {
+            color: var(--primary-green);
+            margin-top: 0;
+            font-size: 1.6em;
+            margin-bottom: 10px;
+        }
+        
+        .time-record {
+            font-size: 1.2em;
+            color: var(--time-blue);
+            font-weight: bold;
+            margin: 15px 0;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #BFE6FF;
+            line-height: 1.8;
+            text-align: left;
+            display: inline-block;
+        }
+        
+        .time-record span.highlight {
+            color: var(--wrong-red);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .hint {
+            color: var(--wrong-red);
+            font-weight: bold;
+            min-height: 24px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🔍 大腦體操：火眼金睛</h1>
+        <p>請仔細看，點擊畫面中<br><strong>「唯一不一樣」</strong>的圖案！</p>
+    </div>
+
+    <div class="stats">
+        <span>關卡：<span id="level-display">1</span> / 5</span>
+        <span>目標：<span id="target-emoji">❓</span></span>
+    </div>
+
+    <div class="hint" id="hint-text"></div>
+
+    <div class="game-board" id="game-board">
+        <!-- 圖案會由 JavaScript 動態生成 -->
+    </div>
+
+    <div id="win-message">
+        <h3>🎉 太厲害了！全部通關！</h3>
+        <p>您的觀察力與專注力非常敏銳！</p>
+        <div class="time-record">
+            ⏱️ 花費時間：<span id="final-time">0</span> 秒<br>
+            🤚 點錯次數：<span id="final-mistakes" class="highlight">0</span> 次
+        </div>
+        <p>追求速度的同時，也要盡量減少點錯喔！<br>下次再來挑戰看看能不能更完美！</p>
+    </div>
+
+    <button class="btn" id="restart-btn" onclick="initGame()">↺ 再次挑戰</button>
+
+<script>
+    // 徹底護眼模式：大幅減少格數，最高難度僅到 4x5，徹底消除密集的壓迫感
+    const levelsConfig = [
+        { cols: 2, rows: 3 }, // 第1關: 6個圖 (極度寬鬆)
+        { cols: 3, rows: 3 }, // 第2關: 9個圖
+        { cols: 3, rows: 4 }, // 第3關: 12個圖
+        { cols: 4, rows: 4 }, // 第4關: 16個圖
+        { cols: 4, rows: 5 }  // 第5關: 20個圖 (終極關卡，保證清晰)
+    ];
+
+    // 新增更多「極度刁鑽、微小差異」的圖案對決
+    const emojiPairs = [
+        { normal: '🍎', diff: '🍅' }, // 蘋果 vs 番茄
+        { normal: '🐶', diff: '🐱' }, // 狗 vs 貓
+        { normal: '🌞', diff: '🌝' }, // 太陽 vs 月亮
+        { normal: '🐻', diff: '🧸' }, // 熊 vs 泰迪熊 (輪廓相近)
+        { normal: '😐', diff: '😑' }, // 無表情 vs 閉眼 (細節極小)
+        { normal: '🌲', diff: '🌳' }, // 針葉樹 vs 闊葉樹
+        { normal: '🌻', diff: '🌼' }, // 向日葵 vs 小雛菊
+        { normal: '🐢', diff: '🐊' }, // 烏龜 vs 鱷魚 (綠色爬蟲類)
+        // ----- 高難度混淆組 -----
+        { normal: '🕛', diff: '🕐' }, // 時鐘 (只有指針角度不同)
+        { normal: '🙂', diff: '🙃' }, // 笑臉 vs 顛倒笑臉 (上下顛倒)
+        { normal: '📘', diff: '📗' }, // 藍書 vs 綠書 (只差在顏色)
+        { normal: '🏠', diff: '🏘️' }, // 單一房子 vs 多棟房子
+        { normal: '🏃‍♂️', diff: '🚶‍♂️' }, // 跑步 vs 走路 (姿勢微小差異)
+        { normal: '⏳', diff: '⌛' }, // 沙漏 (流動狀態不同)
+        { normal: '🗓️', diff: '📆' }, // 日曆 (翻頁樣式不同)
+        { normal: '🗒️', diff: '📝' }, // 筆記本 (有沒有鉛筆)
+        { normal: '🍂', diff: '🍁' }, // 落葉 vs 楓葉
+        { normal: '👩‍🦰', diff: '👩‍🦱' }  // 直髮 vs 捲髮 (細節極小)
+    ];
+
+    let currentLevel = 0;
+    let isProcessing = false; 
+    let startTime; 
+    let mistakesCount = 0; // 追蹤點錯次數
+
+    const gameBoard = document.getElementById('game-board');
+    const levelDisplay = document.getElementById('level-display');
+    const hintText = document.getElementById('hint-text');
+    const winMessage = document.getElementById('win-message');
+    const restartBtn = document.getElementById('restart-btn');
+    const finalTimeDisplay = document.getElementById('final-time');
+    const finalMistakesDisplay = document.getElementById('final-mistakes');
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function loadLevel(levelIndex) {
+        if (levelIndex >= levelsConfig.length) {
+            showWinScreen();
+            return;
+        }
+
+        isProcessing = false;
+        hintText.textContent = "";
+        levelDisplay.textContent = levelIndex + 1;
+        
+        const config = levelsConfig[levelIndex];
+        const totalItems = config.cols * config.rows;
+        
+        // 根據關卡設定調整 CSS Grid
+        gameBoard.style.gridTemplateColumns = `repeat(${config.cols}, 1fr)`;
+        
+        // 確保每個格子之間有足夠的「留白」，防止眼花
+        let gap = "15px";
+        if (config.cols >= 3) gap = "12px";
+        if (config.cols >= 4) gap = "8px"; 
+        gameBoard.style.gap = gap;
+        
+        gameBoard.innerHTML = '';
+
+        // 隨機選擇一組圖案配對
+        const randomPairIndex = Math.floor(Math.random() * emojiPairs.length);
+        const pair = emojiPairs[randomPairIndex];
+
+        // 產生圖案陣列 
+        let items = Array(totalItems - 1).fill(pair.normal);
+        items.push(pair.diff);
+        
+        // 打亂順序
+        shuffleArray(items);
+
+        // ★★★ 終極護眼模式：字體無敵巨大，填滿加大的格子 ★★★
+        let fontSize = "6.5em"; // 2列時，超級巨大
+        if (config.cols >= 3) fontSize = "5.0em"; // 3列時依然極大
+        if (config.cols >= 4) fontSize = "4.2em"; // 4列(最後一關)維持在超大尺寸！
+
+        // 建立畫面元素
+        items.forEach(emoji => {
+            const itemElement = document.createElement('div');
+            itemElement.classList.add('item-card');
+            itemElement.textContent = emoji;
+            itemElement.style.fontSize = fontSize;
+
+            // 點擊事件
+            itemElement.addEventListener('click', function() {
+                if (isProcessing) return;
+
+                if (emoji === pair.diff) {
+                    // 答對了
+                    isProcessing = true;
+                    this.classList.add('correct');
+                    hintText.style.color = 'var(--primary-green)';
+                    hintText.textContent = "答對了！太棒了！";
+                    
+                    setTimeout(() => {
+                        currentLevel++;
+                        loadLevel(currentLevel);
+                    }, 1000); 
+                } else {
+                    // 答錯了
+                    mistakesCount++; // 紀錄錯誤
+                    this.classList.add('wrong');
+                    hintText.style.color = 'var(--wrong-red)';
+                    hintText.textContent = "哎呀，這個是一樣的喔，再找找看！";
+                    
+                    setTimeout(() => {
+                        this.classList.remove('wrong');
+                    }, 400);
+                }
+            });
+
+            gameBoard.appendChild(itemElement);
+        });
+    }
+
+    function showWinScreen() {
+        // 計算總花費時間
+        const endTime = new Date();
+        const timeTaken = Math.floor((endTime - startTime) / 1000); // 轉換為秒
+        
+        finalTimeDisplay.textContent = timeTaken;
+        finalMistakesDisplay.textContent = mistakesCount;
+        
+        // 依照表現給予不同顏色回饋
+        if(mistakesCount === 0) {
+            finalMistakesDisplay.style.color = 'var(--primary-green)';
+        } else {
+            finalMistakesDisplay.style.color = 'var(--wrong-red)';
+        }
+
+        gameBoard.innerHTML = '';
+        gameBoard.style.display = 'none';
+        hintText.style.display = 'none';
+        document.querySelector('.stats').style.display = 'none';
+        
+        winMessage.style.display = 'block';
+        restartBtn.style.display = 'block';
+    }
+
+    function initGame() {
+        currentLevel = 0;
+        mistakesCount = 0; // 重置點錯次數
+        startTime = new Date(); // 記錄開始時間
+        
+        gameBoard.style.display = 'grid';
+        hintText.style.display = 'block';
+        document.querySelector('.stats').style.display = 'flex';
+        
+        winMessage.style.display = 'none';
+        restartBtn.style.display = 'none';
+        
+        loadLevel(currentLevel);
+    }
+
+    // 網頁載入時啟動遊戲
+    window.onload = initGame;
+
+</script>
+</body>
+</html>
